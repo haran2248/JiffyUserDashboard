@@ -1,5 +1,63 @@
 // User Dashboard Application - Grid View with Images
 
+// ─── Admin sign-in (Firebase) ───────────────────────────────────────────────
+// The dashboard calls admin-only backend endpoints (getAllUsers, manual upserts),
+// which require a Firebase ID token whose email is in the backend's JIFFY_ADMIN_EMAILS.
+firebase.initializeApp(FIREBASE_CONFIG);
+
+let dashboardInstance = null;
+let authOverlayMsg = "";
+
+function showAuthOverlay(message) {
+  const overlay = document.getElementById("authOverlay");
+  if (!overlay) return;
+  overlay.style.display = "flex";
+  const msg = document.getElementById("authOverlayMsg");
+  if (msg) msg.textContent = message || "";
+}
+
+function hideAuthOverlay() {
+  const overlay = document.getElementById("authOverlay");
+  if (overlay) overlay.style.display = "none";
+}
+
+// Authorization header for admin-only backend calls; empty when signed out.
+async function authHeaders() {
+  const user = firebase.auth().currentUser;
+  if (!user) return {};
+  const token = await user.getIdToken();
+  return { Authorization: `Bearer ${token}` };
+}
+
+// Creates the dashboard once an allowed admin is signed in; shows the sign-in
+// overlay otherwise. Runs again on every auth change, so first-time sign-in works
+// without a reload.
+firebase.auth().onAuthStateChanged((user) => {
+  if (user && ADMIN_EMAILS.includes((user.email || "").toLowerCase())) {
+    authOverlayMsg = "";
+    hideAuthOverlay();
+    if (!dashboardInstance) dashboardInstance = new UserDashboard();
+  } else {
+    if (user) {
+      authOverlayMsg = `Signed in as ${user.email} — this account is not an admin.`;
+      firebase.auth().signOut();
+    }
+    showAuthOverlay(authOverlayMsg);
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("googleSignInBtn");
+  if (btn)
+    btn.addEventListener("click", () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      firebase
+        .auth()
+        .signInWithPopup(provider)
+        .catch((e) => showAuthOverlay(`Sign-in failed: ${e.message}`));
+    });
+});
+
 class UserDashboard {
   constructor() {
     this.users = [];
@@ -42,6 +100,7 @@ class UserDashboard {
         headers: {
           "Content-Type": "application/json",
           ...(API_CONFIG.headers || {}),
+          ...(await authHeaders()),
         },
       };
 
@@ -1730,11 +1789,7 @@ class UserDashboard {
   }
 }
 
-// Initialize app when DOM is ready
-let dashboardInstance = null;
-document.addEventListener("DOMContentLoaded", () => {
-  dashboardInstance = new UserDashboard();
-});
+// The dashboard is created by the auth listener above once an admin is signed in.
 
 // ─── Suggestions & Conversations (inline card data) ──────────────────────────
 
@@ -2152,7 +2207,7 @@ async function submitFormUser(event) {
     const url = `${API_CONFIG.apiBaseUrl}${API_CONFIG.endpoints.createManualUser}`;
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify(payload),
     });
 
@@ -2202,7 +2257,7 @@ async function submitJsonUser() {
     const url = `${API_CONFIG.apiBaseUrl}${API_CONFIG.endpoints.upsertManualUserJson}`;
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify(parsed),
     });
 
@@ -2258,4 +2313,4 @@ function showCreateFeedback(type, message) {
       feedback.style.display = "none";
     }, 5000);
   }
-}
+      }
