@@ -28,6 +28,17 @@ const CONFIG = {
   }
 };
 
+// Firebase web config for admin sign-in. Client config is public by design; access is
+// enforced server-side: the backend accepts only tokens whose email is in JIFFY_ADMIN_EMAILS.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAhIY3dyR0yqQQDEJ-5efhKNihJiMPAYU4",
+  authDomain: "swishdating-80a72.firebaseapp.com",
+  projectId: "swishdating-80a72",
+};
+
+// Emails allowed to use this dashboard (must match the backend's JIFFY_ADMIN_EMAILS).
+const ADMIN_EMAILS = ["haran2248@gmail.com"];
+
 // S3 bucket configuration for images
 const S3_CONFIG = {
   baseUrl: 'https://jiffystorebucket.s3.ap-south-1.amazonaws.com/'
