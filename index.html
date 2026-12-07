@@ -26,6 +26,14 @@
     <p>Loading users...</p>
   </div>
 
+  <!-- Admin sign-in overlay -->
+  <div id="authOverlay" style="display:none; position:fixed; inset:0; background:#ffffff; z-index:2000; align-items:center; justify-content:center; flex-direction:column; gap:16px;">
+    <h1 style="font-size:20px; font-weight:600; margin:0;">Jiffy User Dashboard</h1>
+    <p style="color:#666; margin:0;">Admin access only.</p>
+    <p id="authOverlayMsg" style="color:#b91c1c; margin:0;"></p>
+    <button id="googleSignInBtn" style="padding:10px 20px; border:1px solid #ddd; border-radius:8px; background:#fff; cursor:pointer; font-size:14px;">Sign in with Google</button>
+  </div>
+
   <!-- Header -->
   <header class="header">
     <div class="container">
@@ -699,9 +707,11 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="scripts/config.js?v=15"></script>
-  <script src="scripts/mapper.js?v=15"></script>
-  <script src="scripts/app.js?v=15"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="scripts/config.js?v=16"></script>
+  <script src="scripts/mapper.js?v=16"></script>
+  <script src="scripts/app.js?v=16"></script>
 
 </body>
 
